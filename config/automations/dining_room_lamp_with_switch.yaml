@@ -48,3 +48,21 @@
       target:
         entity_id: light.smart_wi_fi_switch
       data: {}
+
+# Turning off the dining room switch also turns off the lamp.
+# `from: "on"` so an unavailable -> off blip (e.g. a reconnect) doesn't
+# turn the lamp off.
+- alias: Dining room lamp off with smart switch
+  description: ""
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: light.smart_wi_fi_switch
+      from: "on"
+      to: "off"
+  conditions: []
+  actions:
+    - action: switch.turn_off
+      target:
+        entity_id: switch.dining_room_lamp_socket_1
+      data: {}

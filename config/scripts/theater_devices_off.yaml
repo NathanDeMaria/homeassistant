@@ -1,6 +1,7 @@
 theater_devices_off:
   sequence:
     - action: google_assistant_sdk.send_text_command
+      continue_on_error: true
       metadata: {}
       data:
         command: turn off the ping pong lights

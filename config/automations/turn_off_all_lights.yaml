@@ -1,16 +1,52 @@
 - alias: Turn off the lights
   description: ""
   triggers:
-    - trigger: webhook
-      allowed_methods:
-        - POST
-        - PUT
-      local_only: false
-      webhook_id: !secret turn_off_all_lights_webhook_id
+    - trigger: state
+      entity_id: event.gv51220456_button_1
   conditions: []
   actions:
+    # Local devices first, so they still turn off if Google is down
+    # or needs re-auth. continue_on_error so one failure doesn't stop the rest.
+    - action: light.turn_off
+      continue_on_error: true
+      target:
+        # Dining room light
+        entity_id: light.smart_wi_fi_switch
+    - action: switch.turn_off
+      continue_on_error: true
+      target:
+        entity_id: switch.dining_room_lamp_socket_1
+    - action: light.turn_off
+      continue_on_error: true
+      target:
+        entity_id: light.kitchen_can_lights
+    - action: light.turn_off
+      continue_on_error: true
+      target:
+        entity_id: light.kitchen_chandelier
     - action: google_assistant_sdk.send_text_command
+      continue_on_error: true
       metadata: {}
       data:
-        command: turn off the all the lights
+        # This is silly, but I want this to be
+        # "turn off all the lights except the porch lights"
+        # but Google Assistant can't comprehend negation.
+        command: turn off the upstairs hallway lights
+      response_variable: debug_google_assistant_response
+    - action: system_log.write
+      continue_on_error: true
+      data:
+        level: warning
+        message: "{{ debug_google_assistant_response | default('no response') }}"
+    - action: google_assistant_sdk.send_text_command
+      continue_on_error: true
+      metadata: {}
+      data:
+        command: turn off the basement lights
+    - action: google_assistant_sdk.send_text_command
+      continue_on_error: true
+      metadata: {}
+      data:
+        command: turn off the living room lights
+    # TODO: consider TVs?
   mode: single

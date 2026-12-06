@@ -42,6 +42,7 @@ toggle_theater:
             command: power
           alias: audio power
         - action: google_assistant_sdk.send_text_command
+          continue_on_error: true
           metadata: {}
           data:
             command: turn on the ping pong lights

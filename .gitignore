@@ -7,5 +7,5 @@ Caddyfile
 .env
 config/secrets.yaml
 
-# Python bytecode HA generates when loading custom_components
-__pycache__/
+# Downloaded at startup by the opencync-ha service (docker-compose.yaml)
+config/custom_components/cync/

@@ -17,17 +17,17 @@ Before your first `docker-compose up -d`:
 
 ## Cync (OpenCync)
 
-`config/custom_components/cync/` is [opencync-ha](https://github.com/iacsha/opencync-ha), vendored at tag `v0.8.0`. It replaces the built-in Cync integration (same `cync` domain, so the existing config entry, entity IDs and automations carry over). HA installs the `opencync` Python library itself on startup from the manifest.
+Cync runs on [opencync-ha](https://github.com/iacsha/opencync-ha) instead of the built-in integration. It uses the same `cync` domain, so the existing config entry, entity IDs and automations carry over. Nothing from it is committed here:
+
+- The `opencync-ha` service in `docker-compose.yaml` runs `init/fetch-opencync-ha.sh` before Home Assistant starts. That script downloads the release pinned by `OPENCYNC_HA_VERSION` into `config/custom_components/cync/` (gitignored). It skips the download if that version is already installed, and keeps the installed copy if the download fails.
+- Home Assistant then pip-installs the `opencync` library itself, from the integration's manifest.
 
 Why: the built-in integration's library (pycync) can't handle Bluetooth-only bulbs behind a Wi-Fi device. It logs `Unable to resolve device ID for mesh ID: N` and drops the whole status packet ([pycync#17](https://github.com/Kinachi249/pycync/issues/17)).
 
 - Requires Home Assistant >= 2026.11.0 (see the pinned image in `docker-compose.yaml`).
 - A log warning that a custom integration overrides `cync` is expected.
-- Update to a new tag:
+- Upgrade: bump `OPENCYNC_HA_VERSION` (release tag without the `v`), then
   ```
-  rm -rf config/custom_components/cync
-  curl -sL https://github.com/iacsha/opencync-ha/archive/refs/tags/<TAG>.tar.gz \
-    | tar -xz -C config/custom_components --strip-components=2 --wildcards '*/custom_components/cync'
-  docker compose restart homeassistant
+  docker compose run --rm opencync-ha && docker compose restart homeassistant
   ```
-- Roll back to the built-in integration: `rm -rf config/custom_components/cync` and restart. The core integration takes over the same config entry.
+- Roll back to the built-in integration: remove the `opencync-ha` service and the `depends_on` that points at it, `sudo rm -rf config/custom_components/cync`, and restart. The core integration takes over the same config entry.

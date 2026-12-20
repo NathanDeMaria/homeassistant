@@ -6,3 +6,6 @@ config/home-assistant*
 Caddyfile
 .env
 config/secrets.yaml
+
+# Python bytecode HA generates when loading custom_components
+__pycache__/

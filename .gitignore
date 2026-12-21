@@ -6,3 +6,6 @@ config/home-assistant*
 Caddyfile
 .env
 config/secrets.yaml
+
+# Downloaded at startup by the opencync-ha service (docker-compose.yaml)
+config/custom_components/cync/

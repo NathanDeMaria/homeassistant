@@ -1,6 +1,7 @@
 services:
   homeassistant:
-    image: ghcr.io/home-assistant/home-assistant:stable
+    # Pinned so upgrades are explicit commits. custom_components/cync (OpenCync) needs >= 2026.11.0.
+    image: ghcr.io/home-assistant/home-assistant:2026.12.3
     container_name: homeassistant
     volumes:
       - ./config:/config
@@ -15,6 +16,21 @@ services:
     privileged: true
     sysctls:
       - net.ipv6.conf.all.disable_ipv6=1
+    depends_on:
+      opencync-ha:
+        condition: service_completed_successfully
+
+  # One-shot: installs the pinned OpenCync HA integration into config/custom_components/cync
+  # (replaces the built-in Cync integration). Bump the version to upgrade; see README.
+  opencync-ha:
+    image: alpine:3
+    environment:
+      - OPENCYNC_HA_VERSION=0.8.0
+    volumes:
+      - ./config:/config
+      - ./init/fetch-opencync-ha.sh:/fetch-opencync-ha.sh:ro
+    command: ["sh", "/fetch-opencync-ha.sh"]
+    restart: "no"
 
   caddy:
     image: caddy:latest

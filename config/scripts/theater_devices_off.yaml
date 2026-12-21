@@ -1,10 +1,9 @@
 theater_devices_off:
   sequence:
-    - action: google_assistant_sdk.send_text_command
+    - action: light.turn_off
       continue_on_error: true
-      metadata: {}
-      data:
-        command: turn off the ping pong lights
+      target:
+        entity_id: light.basement_ping_pong_lights
       alias: Ping pong off
     - action: remote.send_command
       metadata: {}

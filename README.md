@@ -5,6 +5,9 @@ Before your first `docker-compose up -d`:
 
 # Manual Things
 
+- Reverse proxy settings (needed for Caddy, so remote access and the phone app work). HA moved these from `configuration.yaml` to the UI. Under Settings > System > Network > HTTP server:
+    - Enable "Use X-Forwarded-For".
+    - Trusted proxies: your LAN subnet (e.g. `192.168.0.0/24`) and the `ha_net` docker bridge subnet (`docker network inspect homeassistant_ha_net --format '{{(index .IPAM.Config 0).Subnet}}'`).
 - To be able to run Google Assistant commands from scripts (ex: I want to trigger something via IFTT through a webhook), add the [Google Assistant SDK](https://www.home-assistant.io/integrations/google_assistant_sdk)
 - Learn remote commands with the tool at `/config/developer-tools/action`
     - Target: entity -> IR blaster

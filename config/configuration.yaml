@@ -6,12 +6,8 @@ default_config:
 frontend:
   themes: !include_dir_merge_named themes
 
-
-http:
-  use_x_forwarded_for: true
-  trusted_proxies:
-    - !secret my_lan_subnet   # My LAN subnet
-    - !secret my_docker_bridge    # Also had to add this because something something docker internal network
+# The http: block (reverse proxy settings for Caddy) now lives in the UI:
+# Settings > System > Network. See README.
 
 homeassistant:
   external_url: !secret duckdns_host

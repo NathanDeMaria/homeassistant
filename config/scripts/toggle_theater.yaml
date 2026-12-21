@@ -41,11 +41,10 @@ toggle_theater:
             device: audio
             command: power
           alias: audio power
-        - action: google_assistant_sdk.send_text_command
+        - action: light.turn_on
           continue_on_error: true
-          metadata: {}
-          data:
-            command: turn on the ping pong lights
+          target:
+            entity_id: light.basement_ping_pong_lights
           alias: Ping pong on
         - action: input_boolean.turn_on
           metadata: {}
